@@ -441,9 +441,9 @@ export const ROUGHNESS = {
 } as const;
 
 export const STROKE_WIDTH = {
-  thin: 1,
-  bold: 2,
-  extraBold: 4,
+  thin: 0.3,
+  bold: 0.5,
+  extraBold: 1,
 } as const;
 
 export const DEFAULT_ELEMENT_PROPS: {
@@ -459,7 +459,7 @@ export const DEFAULT_ELEMENT_PROPS: {
   strokeColor: COLOR_PALETTE.black,
   backgroundColor: COLOR_PALETTE.transparent,
   fillStyle: "solid",
-  strokeWidth: 2,
+  strokeWidth: 0.5,
   strokeStyle: "solid",
   roughness: ROUGHNESS.artist,
   opacity: 100,
