@@ -1,5 +1,6 @@
 import {
   DEFAULT_EXPORT_PADDING,
+  DEFAULT_EXPORT_PADDING_PDF,
   DEFAULT_FILENAME,
   IMAGE_MIME_TYPES,
   isFirefox,
@@ -117,6 +118,38 @@ export const exportCanvas = async (
   if (elements.length === 0) {
     throw new Error(t("alerts.cannotExportEmptyCanvas"));
   }
+
+  if (type === "pdf") {
+    const { exportToPdf } = await import("../scene/exportToPdf");
+    // Use larger default padding for PDF exports for better presentation
+    const pdfPadding =
+      exportPadding === DEFAULT_EXPORT_PADDING
+        ? DEFAULT_EXPORT_PADDING_PDF
+        : exportPadding;
+
+    const pdfBlob = await exportToPdf(
+      elements,
+      {
+        exportBackground,
+        exportWithDarkMode: appState.exportWithDarkMode,
+        viewBackgroundColor,
+        exportPadding: pdfPadding,
+        exportScale: appState.exportScale,
+        exportEmbedScene: appState.exportEmbedScene,
+      },
+      files,
+      { exportingFrame },
+    );
+
+    return fileSave(pdfBlob, {
+      description: "Export to PDF",
+      name,
+      extension: "pdf",
+      mimeTypes: [IMAGE_MIME_TYPES.pdf],
+      fileHandle,
+    });
+  }
+
   if (type === "svg" || type === "clipboard-svg") {
     const svgPromise = exportToSvg(
       elements,
