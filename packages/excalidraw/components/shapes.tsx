@@ -11,6 +11,7 @@ import {
   TextIcon,
   ImageIcon,
   EraserIcon,
+  SpacerIcon,
 } from "./icons";
 
 import type { AppClassProperties } from "../types";
@@ -84,6 +85,13 @@ export const SHAPES = [
     value: "eraser",
     key: KEYS.E,
     numericKey: KEYS["0"],
+    fillable: false,
+  },
+  {
+    icon: SpacerIcon,
+    value: "spacer",
+    key: KEYS.I,
+    numericKey: null,
     fillable: false,
   },
 ] as const;

@@ -630,6 +630,9 @@ class App extends React.Component<AppProps, AppState> {
   animationFrameHandler = new AnimationFrameHandler();
 
   laserTrails = new LaserTrails(this.animationFrameHandler, this);
+
+  // Store original element positions during spacer tool drag
+  private spacerOriginalElements = new Map<string, { y: number }>();
   eraserTrail = new EraserTrail(this.animationFrameHandler, this);
   lassoTrail = new LassoTrail(this.animationFrameHandler, this);
 
@@ -5892,6 +5895,33 @@ class App extends React.Component<AppProps, AppState> {
     const scenePointer = viewportCoordsToSceneCoords(event, this.state);
     const { x: scenePointerX, y: scenePointerY } = scenePointer;
 
+    // Handle spacer tool dragging
+    if (this.state.spacerLine && this.state.spacerLine.isDragging) {
+      const deltaY = scenePointerY - this.state.spacerLine.initialY;
+      const initialLineY = this.state.spacerLine.initialY;
+
+      // Update all elements below the initial line position
+      const updatedElements = this.scene.getNonDeletedElements().map((el) => {
+        const originalPos = this.spacerOriginalElements.get(el.id);
+        if (originalPos && !el.locked && originalPos.y >= initialLineY) {
+          // Calculate new position based on original position + delta
+          return newElementWith(el, { y: originalPos.y + deltaY });
+        }
+        return el;
+      });
+
+      // Update scene with moved elements and update spacer line position
+      this.scene.replaceAllElements(updatedElements);
+      this.setState({
+        spacerLine: {
+          ...this.state.spacerLine,
+          y: scenePointerY,
+        },
+      });
+
+      return;
+    }
+
     if (
       !this.state.newElement &&
       isActiveToolNonLinearSnappable(this.state.activeTool.type)
@@ -6675,6 +6705,28 @@ class App extends React.Component<AppProps, AppState> {
       return;
     }
 
+    // Handle spacer tool
+    if (this.state.activeTool.type === TOOL_TYPE.spacer) {
+      const scenePointer = viewportCoordsToSceneCoords(event, this.state);
+
+      // Store original positions of all elements
+      this.spacerOriginalElements.clear();
+      this.scene.getNonDeletedElements().forEach((el) => {
+        this.spacerOriginalElements.set(el.id, { y: el.y });
+      });
+
+      // Initialize spacer line state
+      this.setState({
+        spacerLine: {
+          y: scenePointer.y,
+          initialY: scenePointer.y,
+          isDragging: true,
+        },
+      });
+
+      return;
+    }
+
     if (this.state.activeTool.type === "lasso") {
       const hitSelectedElement =
         pointerDownState.hit.element &&
@@ -6874,6 +6926,21 @@ class App extends React.Component<AppProps, AppState> {
   ) => {
     this.removePointer(event);
     this.lastPointerUpEvent = event;
+
+    // Handle spacer tool pointer up
+    if (this.state.spacerLine && this.state.spacerLine.isDragging) {
+      // Elements have already been moved during drag
+      // Just clear the spacer state and create history entry
+      this.setState({
+        spacerLine: null,
+      });
+
+      // Clear the stored original positions
+      this.spacerOriginalElements.clear();
+
+      // History will be automatically captured by the scene update
+      return;
+    }
 
     const scenePointer = viewportCoordsToSceneCoords(
       { clientX: event.clientX, clientY: event.clientY },

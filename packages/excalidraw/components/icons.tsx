@@ -441,6 +441,20 @@ export const EraserIcon = createIcon(
   tablerIconProps,
 );
 
+// custom: spacer tool (vertical spacing)
+export const SpacerIcon = createIcon(
+  <g strokeWidth="1.5">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    {/* Horizontal line */}
+    <path d="M4 12h16" />
+    {/* Arrow pointing up */}
+    <path d="M12 8l-3 3m3 -3l3 3" />
+    {/* Arrow pointing down */}
+    <path d="M12 16l-3 -3m3 3l3 -3" />
+  </g>,
+  tablerIconProps,
+);
+
 export const ZoomInIcon = createIcon(
   <path strokeWidth="1.25" d="M10 4.167v11.666M4.167 10h11.666" />,
   modifiedTablerIconProps,

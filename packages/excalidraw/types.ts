@@ -154,7 +154,8 @@ export type ToolType =
   | "frame"
   | "magicframe"
   | "embeddable"
-  | "laser";
+  | "laser"
+  | "spacer";
 
 export type ElementOrToolType = ExcalidrawElementType | ToolType | "custom";
 
@@ -225,6 +226,7 @@ export type InteractiveCanvasAppState = Readonly<
     collaborators: AppState["collaborators"];
     // SnapLines
     snapLines: AppState["snapLines"];
+    spacerLine: AppState["spacerLine"];
     zenModeEnabled: AppState["zenModeEnabled"];
     editingTextElement: AppState["editingTextElement"];
     // Cropping
@@ -424,6 +426,12 @@ export interface AppState {
     y: number;
   } | null;
   objectsSnapModeEnabled: boolean;
+  /** spacer tool state for vertical spacing */
+  spacerLine: {
+    y: number; // Y coordinate in scene coordinates
+    initialY: number; // Initial Y position when drag started
+    isDragging: boolean;
+  } | null;
   /** the user's socket id & username who is being followed on the canvas */
   userToFollow: UserToFollow | null;
   /** the socket ids of the users following the current user */

@@ -67,6 +67,7 @@ import type {
 } from "@excalidraw/element/types";
 
 import { renderSnaps } from "../renderer/renderSnaps";
+import { renderSpacerLine } from "../renderer/renderSpacerLine";
 import { roundRect } from "../renderer/roundRect";
 import {
   getScrollBars,
@@ -1148,6 +1149,7 @@ const _renderInteractiveScene = ({
   });
 
   renderSnaps(context, appState);
+  renderSpacerLine(context, appState, canvas.width);
 
   context.restore();
 
