@@ -441,18 +441,15 @@ const renderElementToSvg = (
         if (!symbol) {
           symbol = svgRoot.ownerDocument!.createElementNS(SVG_NS, "symbol");
           symbol.id = symbolId;
+          // Set viewBox on symbol for PDF export compatibility
+          symbol.setAttribute("viewBox", `0 0 ${uncroppedWidth} ${uncroppedHeight}`);
 
           const image = svgRoot.ownerDocument!.createElementNS(SVG_NS, "image");
           image.setAttribute("href", fileData.dataURL);
           image.setAttribute("preserveAspectRatio", "none");
-
-          if (element.crop || !reuseImages) {
-            image.setAttribute("width", `${uncroppedWidth}`);
-            image.setAttribute("height", `${uncroppedHeight}`);
-          } else {
-            image.setAttribute("width", "100%");
-            image.setAttribute("height", "100%");
-          }
+          // Always use explicit dimensions for PDF export compatibility
+          image.setAttribute("width", `${uncroppedWidth}`);
+          image.setAttribute("height", `${uncroppedHeight}`);
 
           symbol.appendChild(image);
 
